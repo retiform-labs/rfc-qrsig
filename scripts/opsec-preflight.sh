@@ -11,7 +11,7 @@ if [ -n "${OPSEC_MARKERS:-}" ]; then
 elif [ -f "$MARKERS_FILE" ]; then
   MARKER_SOURCE="$MARKERS_FILE"
 else
-  echo "opsec-preflight: WARNING - no marker list found ($OPSEC_MARKERS env or $MARKERS_FILE)."
+  echo "opsec-preflight: WARNING - no marker list found (${OPSEC_MARKERS:-} env or $MARKERS_FILE)."
   echo "opsec-preflight: FAIL - refusing to run a scan that checks nothing."
   exit 1
 fi
