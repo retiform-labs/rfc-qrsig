@@ -1,2 +1,20 @@
 #!/usr/bin/env bash
-exec bash "$(git rev-parse --show-toplevel)/scripts/opsec-preflight.sh"
+# pre-commit: this repo's private-marker preflight (it predates the shared
+# credential scanner) AND the shared credential-pattern scan. Both must pass.
+set -uo pipefail
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+
+if [ -x "$ROOT/scripts/opsec-preflight.sh" ]; then
+    bash "$ROOT/scripts/opsec-preflight.sh" || exit 1
+fi
+
+SCAN="$ROOT/scripts/opsec-cred-scan.py"
+if [ -f "$SCAN" ]; then
+    if ! python3 "$SCAN" --staged --quiet; then
+        echo ""
+        echo "opsec gate: commit BLOCKED — credential pattern in the staged set above."
+        echo "  Deliberate bypass: git commit --no-verify"
+        exit 1
+    fi
+fi
+exit 0
